@@ -108,7 +108,10 @@ export function ContactModal({
           message: form.message.trim(),
         }),
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
+      const isJson = res.headers.get("content-type")?.includes("application/json");
+      const json = isJson
+        ? ((await res.json()) as { ok?: boolean; error?: string })
+        : { ok: false, error: `Server returned unexpected response (${res.status}).` };
       if (!res.ok || !json.ok) {
         throw new Error(
           json.error || "Failed to dispatch inquiry. Please check your connection and try again.",
