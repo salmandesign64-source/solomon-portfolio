@@ -1,15 +1,53 @@
-import { ASSETS, DRIBBBLE_MEDIA, getSelectedWorkImage } from "@/lib/assets";
+import { ASSETS, CTA_ORBIT_MEDIA, DRIBBBLE_MEDIA, getSelectedWorkImage } from "@/lib/assets";
 import type {
   AboutContent,
   ApproachContent,
   CapabilitiesContent,
   CTAContent,
   HeroContent,
+  OrbitItem,
   PortfolioSectionContent,
   PreloaderContent,
   Project,
   SiteSettings,
 } from "@/types/portfolio";
+
+export const SOCIAL_URLS = {
+  behance: "https://www.behance.net/salmankhan604",
+  dribbble: "https://dribbble.com/salmandesign64",
+  linkedin: "https://www.linkedin.com/in/salmankhandesign/",
+  contra: "https://contra.com/muhammad_salman_7fzoa5bs/work?r=muhammad_salman_7fzoa5bs",
+} as const;
+
+const GENERIC_SOCIAL_HOSTS = new Set([
+  "https://behance.net",
+  "https://www.behance.net",
+  "https://dribbble.com",
+  "https://www.dribbble.com",
+  "https://linkedin.com",
+  "https://www.linkedin.com",
+  "https://contra.com",
+  "https://www.contra.com",
+]);
+
+export function resolveSocialUrl(raw: string | undefined, fallback: string): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return fallback;
+  const normalized = trimmed.replace(/\/+$/, "").toLowerCase();
+  return GENERIC_SOCIAL_HOSTS.has(normalized) ? fallback : trimmed;
+}
+
+export function normalizeOrbitItems(rawOrbit?: OrbitItem[]): OrbitItem[] {
+  const defaults = DEFAULT_CTA.orbitItems;
+  if (!Array.isArray(rawOrbit) || rawOrbit.length === 0) return defaults;
+  return defaults.map((def, idx) => {
+    const item = rawOrbit[idx];
+    const image = (item?.image || "").trim();
+    return image.includes("firebasestorage.googleapis.com")
+      ? { ...def, ...item, image }
+      : def;
+  });
+}
 
 export const DEFAULT_HERO: HeroContent = {
   headline: "Senior visual designer\nfor brands & products.",
@@ -22,10 +60,10 @@ export const DEFAULT_HERO: HeroContent = {
   backgroundMode: "image",
   backgroundColor: "#000000",
   backgroundOverlayOpacity: 0,
-  dribbbleUrl: "https://dribbble.com/salmandesign64",
-  contraUrl: "https://contra.com",
-  behanceUrl: "https://behance.net",
-  linkedinUrl: "https://linkedin.com",
+  dribbbleUrl: SOCIAL_URLS.dribbble,
+  contraUrl: SOCIAL_URLS.contra,
+  behanceUrl: SOCIAL_URLS.behance,
+  linkedinUrl: SOCIAL_URLS.linkedin,
 };
 
 export const DEFAULT_PRELOADER: PreloaderContent = {
@@ -93,15 +131,15 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   footerInquiryButtonUrl: "#contact",
   footerInquiryAvailability: "Available for Q3/Q4 2026 design collaborations & advisory.",
   footerCopyright: "© 2026 Solomon. All Rights Reserved.",
-  behanceUrl: "https://behance.net",
-  dribbbleUrl: "https://dribbble.com/salmandesign64",
-  linkedinUrl: "https://linkedin.com",
-  contraUrl: "https://contra.com",
+  behanceUrl: SOCIAL_URLS.behance,
+  dribbbleUrl: SOCIAL_URLS.dribbble,
+  linkedinUrl: SOCIAL_URLS.linkedin,
+  contraUrl: SOCIAL_URLS.contra,
   socialLinks: [
-    { name: "Behance", url: "https://behance.net" },
-    { name: "Dribbble", url: "https://dribbble.com/salmandesign64" },
-    { name: "LinkedIn", url: "https://linkedin.com" },
-    { name: "Contra", url: "https://contra.com" },
+    { name: "Behance", url: SOCIAL_URLS.behance },
+    { name: "Dribbble", url: SOCIAL_URLS.dribbble },
+    { name: "LinkedIn", url: SOCIAL_URLS.linkedin },
+    { name: "Contra", url: SOCIAL_URLS.contra },
     { name: "Email", url: "mailto:salmandesign64@gmail.com" },
   ],
   showLandingPortfolio: false,
@@ -225,16 +263,16 @@ export const DEFAULT_CTA: CTAContent = {
   backgroundImageUrl: "",
   backgroundOverlayOpacity: 85,
   orbitItems: [
-    { id: "orbit-1", title: "NeuroFlow", category: "Web App UI", image: DRIBBBLE_MEDIA.neuroflowCover },
-    { id: "orbit-2", title: "Valence Fashion", category: "Web UI", image: DRIBBBLE_MEDIA.valenceCover },
-    { id: "orbit-3", title: "Zenith", category: "Drink Packaging", image: DRIBBBLE_MEDIA.zenithCover },
-    { id: "orbit-4", title: "Nova", category: "Brand Identity", image: DRIBBBLE_MEDIA.novaCover },
-    { id: "orbit-5", title: "Flowday", category: "App UI", image: DRIBBBLE_MEDIA.flowdayCover },
-    { id: "orbit-6", title: "Ferma", category: "Kombucha Packaging", image: DRIBBBLE_MEDIA.fermaCover },
-    { id: "orbit-7", title: "Vela", category: "Brand Identity", image: DRIBBBLE_MEDIA.velaCover },
-    { id: "orbit-8", title: "Aureo", category: "Web App UI", image: DRIBBBLE_MEDIA.aureoCover },
-    { id: "orbit-9", title: "Crunch Club", category: "Packaging Design", image: DRIBBBLE_MEDIA.crunchCover },
-    { id: "orbit-10", title: "Vault", category: "Brand Identity", image: DRIBBBLE_MEDIA.vaultCover },
+    { id: "orbit-1", title: "Zenith", category: "Drink Packaging", image: CTA_ORBIT_MEDIA.zenith },
+    { id: "orbit-2", title: "NeuroFlow", category: "Web App UI", image: CTA_ORBIT_MEDIA.neuroflow },
+    { id: "orbit-3", title: "Valence Fashion", category: "Web UI", image: CTA_ORBIT_MEDIA.valence },
+    { id: "orbit-4", title: "Ferma", category: "Kombucha Packaging", image: CTA_ORBIT_MEDIA.ferma },
+    { id: "orbit-5", title: "Nova", category: "Brand Identity", image: CTA_ORBIT_MEDIA.nova },
+    { id: "orbit-6", title: "Flowday", category: "App UI", image: CTA_ORBIT_MEDIA.flowday },
+    { id: "orbit-7", title: "Aureo", category: "Web App UI", image: CTA_ORBIT_MEDIA.aureo },
+    { id: "orbit-8", title: "Vela", category: "Brand Identity", image: CTA_ORBIT_MEDIA.vela },
+    { id: "orbit-9", title: "Nuvia", category: "Packaging Design", image: CTA_ORBIT_MEDIA.nuvia },
+    { id: "orbit-10", title: "Kova", category: "Skincare Identity", image: CTA_ORBIT_MEDIA.kova },
   ],
 };
 

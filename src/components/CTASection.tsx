@@ -3,88 +3,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorialButton, KineticText, RollingText, SpringReveal } from "@/components/MotionPrimitives";
-import { DEFAULT_CTA } from "@/data/defaults";
+import { DEFAULT_CTA, normalizeOrbitItems } from "@/data/defaults";
 import { getFallbackImage, resolveImageUrl } from "@/lib/assets";
 import { navigateTo } from "@/lib/router";
 import { SITE_MOTION, useThemeInverted } from "@/lib/theme";
-import type { CTAContent, OrbitItem, Project } from "@/types/portfolio";
+import type { CTAContent, Project } from "@/types/portfolio";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
-
-const FALLBACK_ORBIT_ITEMS: OrbitItem[] = [
-  {
-    id: "orbit-1",
-    title: "Verve Spatial OS",
-    category: "Spatial UI & Haptics",
-    image:
-      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-2",
-    title: "Prism Form",
-    category: "3D & Packaging",
-    image:
-      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-3",
-    title: "Aethel Systems",
-    category: "Monolithic Branding",
-    image:
-      "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-4",
-    title: "Kinesis Studio",
-    category: "Interface & Motion",
-    image:
-      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-5",
-    title: "Lumina Vision",
-    category: "Optics & Hardware",
-    image:
-      "https://images.unsplash.com/photo-1512790182412-b19e6d62bc39?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-6",
-    title: "Monolith Acoustic",
-    category: "Sound Lab & Console",
-    image:
-      "https://images.unsplash.com/photo-1520333789090-1afc82db536a?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-7",
-    title: "Zephyr Atelier",
-    category: "Architectural Space",
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-8",
-    title: "Kroma Digital",
-    category: "Generative Exhibition",
-    image:
-      "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-9",
-    title: "Nexus Kinetic",
-    category: "Autonomous Telemetry",
-    image:
-      "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&q=80&w=800",
-  },
-  {
-    id: "orbit-10",
-    title: "Strata Foundry",
-    category: "Dynamic Variable Type",
-    image:
-      "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80&w=800",
-  },
-];
 
 export function CTASection({
   projects,
@@ -163,7 +90,7 @@ export function CTASection({
   }, []);
 
   const orbitItems = useMemo(() => {
-    const source = data.orbitItems?.length ? data.orbitItems : FALLBACK_ORBIT_ITEMS;
+    const source = normalizeOrbitItems(data.orbitItems);
     return source.map((item) => {
       const lower = (item.title || "").trim().toLowerCase();
       const matched = projects?.find((p) => {

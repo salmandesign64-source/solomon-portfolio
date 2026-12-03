@@ -745,7 +745,7 @@ export function AdminPage() {
                       category: "Brand Identity",
                       year: "2026",
                       description: "",
-                      projectUrl: "https://dribbble.com",
+                      projectUrl: "https://dribbble.com/salmandesign64",
                       thumbnailUrl: "",
                       heroImageUrl: "",
                       galleryImages: [],

@@ -28,6 +28,9 @@ import {
   DEFAULT_PRELOADER,
   DEFAULT_PROJECTS,
   DEFAULT_SETTINGS,
+  normalizeOrbitItems,
+  resolveSocialUrl,
+  SOCIAL_URLS,
 } from "@/data/defaults";
 import { ASSETS } from "@/lib/assets";
 import { LEGACY_IMAGE_MAP, PROJECT_FALLBACK_IMAGES } from "@/lib/assets";
@@ -486,13 +489,31 @@ function writeCache(patch: Partial<SiteCache>) {
 export function useSiteData() {
   const initialCache = useMemo(() => readCache(), []);
 
-  const [hero, setHero] = useState<HeroContent>(() => initialCache.hero || DEFAULT_HERO);
+  const [hero, setHero] = useState<HeroContent>(() =>
+    initialCache.hero
+      ? {
+          ...initialCache.hero,
+          dribbbleUrl: resolveSocialUrl(initialCache.hero.dribbbleUrl, SOCIAL_URLS.dribbble),
+          behanceUrl: resolveSocialUrl(initialCache.hero.behanceUrl, SOCIAL_URLS.behance),
+          linkedinUrl: resolveSocialUrl(initialCache.hero.linkedinUrl, SOCIAL_URLS.linkedin),
+          contraUrl: resolveSocialUrl(initialCache.hero.contraUrl, SOCIAL_URLS.contra),
+        }
+      : DEFAULT_HERO,
+  );
   const [preloader, setPreloader] = useState<PreloaderContent>(
     () => initialCache.preloader || DEFAULT_PRELOADER,
   );
   const [about, setAbout] = useState<AboutContent>(() => initialCache.about || DEFAULT_ABOUT);
-  const [settings, setSettings] = useState<SiteSettings>(
-    () => initialCache.settings || DEFAULT_SETTINGS,
+  const [settings, setSettings] = useState<SiteSettings>(() =>
+    initialCache.settings
+      ? {
+          ...initialCache.settings,
+          behanceUrl: resolveSocialUrl(initialCache.settings.behanceUrl, SOCIAL_URLS.behance),
+          dribbbleUrl: resolveSocialUrl(initialCache.settings.dribbbleUrl, SOCIAL_URLS.dribbble),
+          linkedinUrl: resolveSocialUrl(initialCache.settings.linkedinUrl, SOCIAL_URLS.linkedin),
+          contraUrl: resolveSocialUrl(initialCache.settings.contraUrl, SOCIAL_URLS.contra),
+        }
+      : DEFAULT_SETTINGS,
   );
   const [projects, setProjects] = useState<Project[]>(() =>
     initialCache.projects?.length ? mergeWithDribbbleProjects(initialCache.projects) : DEFAULT_PROJECTS,
@@ -506,7 +527,11 @@ export function useSiteData() {
   const [approach, setApproach] = useState<ApproachContent>(
     () => initialCache.approach || DEFAULT_APPROACH,
   );
-  const [cta, setCta] = useState<CTAContent>(() => initialCache.cta || DEFAULT_CTA);
+  const [cta, setCta] = useState<CTAContent>(() =>
+    initialCache.cta
+      ? { ...initialCache.cta, orbitItems: normalizeOrbitItems(initialCache.cta.orbitItems) }
+      : DEFAULT_CTA,
+  );
   const [isLoaded, setIsLoaded] = useState<boolean>(() => !!initialCache.projects?.length);
 
   useEffect(() => {
@@ -542,6 +567,10 @@ export function useSiteData() {
                     : isLegacyHeroPath(prev.heroVideoUrl)
                       ? ""
                       : prev.heroVideoUrl,
+                dribbbleUrl: resolveSocialUrl(d.dribbbleUrl ?? prev.dribbbleUrl, SOCIAL_URLS.dribbble),
+                behanceUrl: resolveSocialUrl(d.behanceUrl ?? prev.behanceUrl, SOCIAL_URLS.behance),
+                linkedinUrl: resolveSocialUrl(d.linkedinUrl ?? prev.linkedinUrl, SOCIAL_URLS.linkedin),
+                contraUrl: resolveSocialUrl(d.contraUrl ?? prev.contraUrl, SOCIAL_URLS.contra),
               };
               writeCache({ hero: next });
               return next;
@@ -621,9 +650,17 @@ export function useSiteData() {
                   typeof d.designerTitle === "string" && d.designerTitle.trim()
                     ? d.designerTitle.trim()
                     : prev.designerTitle,
+                behanceUrl: resolveSocialUrl(d.behanceUrl ?? prev.behanceUrl, SOCIAL_URLS.behance),
+                dribbbleUrl: resolveSocialUrl(d.dribbbleUrl ?? prev.dribbbleUrl, SOCIAL_URLS.dribbble),
+                linkedinUrl: resolveSocialUrl(d.linkedinUrl ?? prev.linkedinUrl, SOCIAL_URLS.linkedin),
+                contraUrl: resolveSocialUrl(d.contraUrl ?? prev.contraUrl, SOCIAL_URLS.contra),
                 socialLinks:
                   Array.isArray(d.socialLinks) && d.socialLinks.length > 0
-                    ? d.socialLinks
+                    ? d.socialLinks.map((link) => {
+                        const key = link.name.trim().toLowerCase();
+                        const fb = SOCIAL_URLS[key as keyof typeof SOCIAL_URLS];
+                        return fb ? { ...link, url: resolveSocialUrl(link.url, fb) } : link;
+                      })
                     : prev.socialLinks,
                 showLandingPortfolio:
                   d.showLandingPortfolio !== undefined ? !!d.showLandingPortfolio : false,
@@ -731,20 +768,7 @@ export function useSiteData() {
             if (!snap.exists()) return;
             const d = snap.data() as Partial<CTAContent>;
             setCta((prev) => {
-              const rawOrbit =
-                Array.isArray(d.orbitItems) && d.orbitItems.length > 0
-                  ? d.orbitItems
-                  : prev.orbitItems;
-              const orbitItems = rawOrbit.map((item) => {
-                let image = item.image;
-                if (image && LEGACY_IMAGE_MAP[image]) {
-                  image = LEGACY_IMAGE_MAP[image];
-                } else if (!image || image.includes("phototourl.com/free/")) {
-                  const key = (item.title || "").trim().toLowerCase();
-                  image = PROJECT_FALLBACK_IMAGES[key] || image;
-                }
-                return { ...item, image };
-              });
+              const orbitItems = normalizeOrbitItems(d.orbitItems ?? prev.orbitItems);
               const bg =
                 d.backgroundColor !== undefined &&
                 ["#f7f7f7", "#f3f1ec", "#faf9f6"].includes(d.backgroundColor.trim().toLowerCase())

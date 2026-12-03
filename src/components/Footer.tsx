@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronsUp } from "lucide-react";
 import { useInView } from "motion/react";
 import React, { useEffect, useRef, useState } from "react";
 import { EditorialButton, KineticText, RollingLabel, SpringReveal, WordmarkReveal } from "@/components/MotionPrimitives";
-import { DEFAULT_SETTINGS } from "@/data/defaults";
+import { DEFAULT_SETTINGS, resolveSocialUrl, SOCIAL_URLS } from "@/data/defaults";
 import { navigateTo } from "@/lib/router";
 import { scrollToTarget, scrollToTop } from "@/lib/smoothScroll";
 import { SITE_MOTION, useThemeInverted } from "@/lib/theme";
@@ -171,28 +171,41 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
   ];
 
   const defaultSocials = [
-    { name: "Behance", url: "https://www.behance.net" },
-    { name: "Dribbble", url: "https://dribbble.com" },
-    { name: "LinkedIn", url: "https://www.linkedin.com" },
-    { name: "Contra", url: "https://contra.com" },
+    { name: "Behance", url: SOCIAL_URLS.behance },
+    { name: "Dribbble", url: SOCIAL_URLS.dribbble },
+    { name: "LinkedIn", url: SOCIAL_URLS.linkedin },
+    { name: "Contra", url: SOCIAL_URLS.contra },
   ];
 
-  const configuredSocials = [];
-  if (cfg.behanceUrl) configuredSocials.push({ name: "Behance", url: cfg.behanceUrl });
-  if (cfg.dribbbleUrl) configuredSocials.push({ name: "Dribbble", url: cfg.dribbbleUrl });
-  if (cfg.linkedinUrl) configuredSocials.push({ name: "LinkedIn", url: cfg.linkedinUrl });
-  if (cfg.contraUrl) configuredSocials.push({ name: "Contra", url: cfg.contraUrl });
+  const socialFallbacks: Record<string, string> = {
+    behance: SOCIAL_URLS.behance,
+    dribbble: SOCIAL_URLS.dribbble,
+    linkedin: SOCIAL_URLS.linkedin,
+    contra: SOCIAL_URLS.contra,
+  };
+
+  const configuredSocials = [
+    { name: "Behance", url: resolveSocialUrl(cfg.behanceUrl, SOCIAL_URLS.behance) },
+    { name: "Dribbble", url: resolveSocialUrl(cfg.dribbbleUrl, SOCIAL_URLS.dribbble) },
+    { name: "LinkedIn", url: resolveSocialUrl(cfg.linkedinUrl, SOCIAL_URLS.linkedin) },
+    { name: "Contra", url: resolveSocialUrl(cfg.contraUrl, SOCIAL_URLS.contra) },
+  ];
 
   const baseSocials =
     configuredSocials.length > 0
       ? configuredSocials
       : cfg.socialLinks && cfg.socialLinks.length > 0
-        ? cfg.socialLinks.filter((s) => s.name && s.url && !s.url.startsWith("mailto:"))
+        ? cfg.socialLinks
+            .filter((s) => s.name && s.url && !s.url.startsWith("mailto:"))
+            .map((s) => ({
+              ...s,
+              url: resolveSocialUrl(s.url, socialFallbacks[s.name.toLowerCase()] || s.url),
+            }))
         : defaultSocials;
 
   const socialItems = baseSocials.some((s) => s.name.toLowerCase() === "contra")
     ? baseSocials
-    : [...baseSocials, { name: "Contra", url: cfg.contraUrl || "https://contra.com" }];
+    : [...baseSocials, { name: "Contra", url: resolveSocialUrl(cfg.contraUrl, SOCIAL_URLS.contra) }];
 
   const handleMenuClick = (e: React.MouseEvent, item: { name: string; href: string }) => {
     e.preventDefault();

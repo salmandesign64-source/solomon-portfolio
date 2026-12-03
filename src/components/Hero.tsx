@@ -199,7 +199,7 @@ export function Hero({
       }}
       className={`sticky top-0 z-0 w-full min-h-[100svh] lg:h-[100svh] flex flex-col justify-between overflow-hidden select-none ${textPrimary}`}
     >
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex-1 flex flex-col pt-[88px] sm:pt-[96px] md:pt-7 lg:pt-8">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex-1 flex flex-col pt-5 sm:pt-8 md:pt-7 lg:pt-8">
         {/* Giant Wordmark */}
         <div ref={containerRef} className="w-full pb-4 sm:pb-5 lg:pb-6 overflow-x-clip overflow-y-visible">
           <h1 className="w-full flex justify-center">

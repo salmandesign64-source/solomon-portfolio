@@ -1,5 +1,15 @@
 import aureoImg from "@/assets/aureo.webp";
 import brandIdentityImg from "@/assets/brand-identity.webp";
+import ctaZenithImg from "@/assets/cta/cta-01-zenith.png";
+import ctaNeuroflowImg from "@/assets/cta/cta-02-neuroflow.png";
+import ctaValenceImg from "@/assets/cta/cta-03-valence.png";
+import ctaFermaImg from "@/assets/cta/cta-04-ferma.jpg";
+import ctaNovaImg from "@/assets/cta/cta-05-nova.png";
+import ctaFlowdayImg from "@/assets/cta/cta-06-flowday.png";
+import ctaAureoImg from "@/assets/cta/cta-07-aureo.png";
+import ctaVelaImg from "@/assets/cta/cta-08-vela.jpg";
+import ctaNuviaImg from "@/assets/cta/cta-09-nuvia.png";
+import ctaKovaImg from "@/assets/cta/cta-10-kova.png";
 import digitalExperiencesImg from "@/assets/digital-experiences.webp";
 import fermaImg from "@/assets/ferma.webp";
 import kovaImg from "@/assets/kova.webp";
@@ -79,6 +89,19 @@ export const ASSETS = {
   vela: velaImg,
   visualDesign: visualDesignImg,
   zenith: zenithImg,
+} as const;
+
+export const CTA_ORBIT_MEDIA = {
+  zenith: ctaZenithImg,
+  neuroflow: ctaNeuroflowImg,
+  valence: ctaValenceImg,
+  ferma: ctaFermaImg,
+  nova: ctaNovaImg,
+  flowday: ctaFlowdayImg,
+  aureo: ctaAureoImg,
+  vela: ctaVelaImg,
+  nuvia: ctaNuviaImg,
+  kova: ctaKovaImg,
 } as const;
 
 export const DRIBBBLE_MEDIA = {
